@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe Software Dashboard - ESC of Eastern Ohio</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React and React DOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  
+  <!-- Babel standalone for JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F4F6F9;
+      color: #454545;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    // --- Inline Lucide SVG Icon Components ---
+    const Search = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    );
+
+    const CheckCircle2 = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    );
+
+    const XCircle = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+    );
+
+    const ShieldCheck = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    );
+
+    const ExternalLink = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+    );
+
+    const Layers = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+    );
+
+    const HelpCircle = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+    );
+
+    const FileCheck2 = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 15l2 2 4-4"></path>
+      </svg>
+    );
+
+    const ChevronRight = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    );
+
+    const Info = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+    );
+
+    const Building = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+        <path d="M9 22v-4h6v4"></path>
+        <line x1="8" y1="6" x2="8.01" y2="6"></line>
+        <line x1="16" y1="6" x2="16.01" y2="6"></line>
+        <line x1="12" y1="6" x2="12.01" y2="6"></line>
+        <line x1="12" y1="10" x2="12.01" y2="10"></line>
+        <line x1="12" y1="14" x2="12.01" y2="14"></line>
+        <line x1="16" y1="10" x2="16.01" y2="10"></line>
+        <line x1="16" y1="14" x2="16.01" y2="14"></line>
+        <line x1="8" y1="10" x2="8.01" y2="10"></line>
+        <line x1="8" y1="14" x2="8.01" y2="14"></line>
+      </svg>
+    );
+
+    const LayoutGrid = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+    );
+
+    const List = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+    );
+
+    const RefreshCw = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path>
+      </svg>
+    );
+
+    const Wifi = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0M12 20h.01" />
+      </svg>
+    );
+
+    const WifiOff = ({ className = "h-4 w-4" }) => (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0119 12.55M5 12.55a10.94 10.94 0 015.17-2.39M10.71 5.05A16 16 0 0122.58 9M1.42 9a15.91 15.91 0 014.7-2.88M8.53 16.11a6 6 0 016.95 0M12 20h.01"></path>
+      </svg>
+    );
+
+    const ACTIVE_DPA_REGISTRY = [
+      "ABCya", "AbleSpace", "Acadience Learning", "Acoustic Pioneer", "Amplify ELA",
+      "Attainment Company", "Bark for Schools", "BDI-3", "Bitdefender GravityZone Business Security",
+      "Blooket", "Boardmaker 7", "Boardmaker Online", "Boddle", "Bookshare", "Bookshelf",
+      "Boom Learning & Boom Cards (Free)", "Brightwheel", "Brisk Teaching", "Chat Editor",
+      "ChatGPT", "ClassDojo", "Clever", "Click AAC", "Communicator 5", "CoughDrop",
+      "Edmark Reading Online", "eGoldFax", "Epic!", "Gaze Viewer", "GoGuardian Admin",
+      "GoGuardian DNS", "GoGuardian", "Google Workspace for Education Additional Google Services",
+      "Google Workspace for Education Core Services", "Grid 3", "Grid for ipad", "Happy Numbers",
+      "HBS — Healthcare Billing Services", "Healthcare Process Consulting (HPC)", "i-Ready",
+      "Iowa Assessments", "IXL Learning, Diagnostics, and Analytics", "IXL", "JAMF School",
+      "Kahoot!", "Kami", "Kindergarten Readiness Assessment (KRA-R)", "LAMP - Words For Life",
+      "LessonPix", "Let's Go Learn", "Look to Learn", "Multi Health Systems", "Nearpod (Amendment)",
+      "Newsela", "NuVoice PASS", "NWEA Map", "Parents as Teachers", "PARiConnect", "Pear Deck",
+      "Pearson Q-Interactive Assessments", "Pink Cat Studio", "Pro-Ed", "Prodigy", "Proloquo2go",
+      "Q Global Scoring and Reporting System", "Q-interactive", "Ratatype", "reMARKABLE Connect",
+      "Remind", "Riverside Insights CoGAT Testing", "SameGoal", "SchoolAI", "SCView", "SLP Toolkit",
+      "Snap Core First Full", "Sono Flex Lite", "Sono Flex", "Sounding Board", "Speechify",
+      "SplashLearn", "Starfall", "Supplemental Security Income (SSI) Portal",
+      "SysCloud Backup For G Suite and Office 365", "TD Snap", "TeachTown", "TouchChat",
+      "Unique Learning System", "WeaveChat", "WJ-V Assessment Scoring", "Wonders",
+      "WPS Online Evaluation System", "Zearn (Paid School Account)", "Zoom for Education"
+    ];
+
+    const backupSoftwareDatabase = [
+      { id: 1, name: 'Google Workspace for Education Core Services', vendor: 'Google', category: 'Compliant', notes: 'Standard classroom suite. Covered under master agreement.' },
+      { id: 2, name: 'Canvas LMS', vendor: 'Instructure', category: 'Compliant', notes: 'District core learning management system.' },
+      { id: 3, name: 'Kahoot!', vendor: 'Kahoot!', category: 'Compliant', notes: 'Approved for classroom play. Contact the Technology department to request adding to list if required for student accounts.' },
+      { id: 4, name: 'Quizlet', vendor: 'Quizlet', category: 'Compliant', notes: 'Individual study aid.' },
+      { id: 5, name: 'Padlet', vendor: 'Wallwisher, Inc.', category: 'Compliant', notes: 'Collaborative bulletin board. Please request addition to the Technology department DPA list if managing student rosters.' },
+      { id: 6, name: 'Seesaw', vendor: 'Seesaw Learning', category: 'Compliant', notes: 'Primary student portfolio app. Approved with active ESCEO DPA.' },
+      { id: 7, name: 'Edpuzzle', vendor: 'Edpuzzle, Inc.', category: 'Compliant', notes: 'Video customization and assessment platform. Approved for classroom deployment.' },
+      { id: 8, name: 'Pear Deck', vendor: 'Pear Deck, Inc.', category: 'Compliant', notes: 'Interactive presentation tool. Direct integration with Google Slides approved.' },
+      { id: 9, name: 'Screencastify', vendor: 'Screencastify LLC', category: 'Compliant', notes: 'Screen recording chrome extension. Student licenses are covered under active DPA.' },
+      { id: 10, name: 'Code.org', vendor: 'Code.org', category: 'Compliant', notes: 'Computer science curriculum tool. DPA agreement finalized.' },
+      { id: 11, name: 'Kami', vendor: 'Kami', category: 'Compliant', notes: 'Document annotation and markup tool. Full integration with classroom workflow approved.' },
+      { id: 12, name: 'Duolingo for Schools', vendor: 'Duolingo', category: 'Compliant', notes: 'Language practice application. Safe for instructional content, but full DPA is still pending.' },
+      { id: 13, name: 'GeoGebra', vendor: 'GeoGebra GmbH', category: 'Does Not Collect PII', notes: 'Math visualization tool. Safe because no student accounts/PII are managed.' },
+      { id: 14, name: 'PDF-XChange Editor', vendor: 'Tracker Software', category: 'Does Not Collect PII', notes: 'Local PDF viewer utility. Does not transmit or store PII online.' },
+      { id: 15, name: 'PhET Interactive Simulations', vendor: 'University of Colorado Boulder', category: 'Does Not Collect PII', notes: 'Interactive science simulations run in-browser with zero tracking.' },
+      { id: 16, name: 'TypingClub', vendor: 'EdClub, Inc.', category: 'Does Not Collect PII', notes: 'Practice typing without account logins. Fully safe for classroom use.' },
+      { id: 17, name: 'Desmos', vendor: 'Desmos Studio PBC', category: 'Does Not Collect PII', notes: 'Excellent math graphing calculator. Runs securely in-browser without account creation.' },
+      { id: 18, name: 'Scratch (Offline Editor)', vendor: 'MIT Media Lab', category: 'Does Not Collect PII', notes: 'Coding environment for kids. Safe to use via desktop application without online accounts.' },
+      { id: 19, name: 'Stellarium Web', vendor: 'Stellarium', category: 'Does Not Collect PII', notes: 'Interactive 3D planetarium map. Safe for web-based exploration with no account required.' },
+      { id: 20, name: 'Audacity', vendor: 'Muse Group', category: 'Does Not Collect PII', notes: 'Installed locally with no cloud tracking or data sharing.' },
+      { id: 21, name: 'TikTok', vendor: 'ByteDance', category: 'Non Compliant', notes: 'Social media application. Banned on school district devices and networks.' },
+      { id: 22, name: 'Discord', vendor: 'Discord Inc.', category: 'Non Compliant', notes: 'Chat service not configured for secure K-12 educational privacy. Not approved for instruction.' },
+      { id: 23, name: 'Zoom Personal Accounts', vendor: 'Zoom Video Communications', category: 'Non Compliant', notes: 'Only enterprise school-managed Zoom accounts may be used. Personal accounts are prohibited.' },
+      { id: 24, name: 'Grammarly (Free Extension)', vendor: 'Grammarly, Inc.', category: 'Non Compliant', notes: 'Incompatible data sharing policy on keyboard stroke captures. Use district-approved writing aids instead.' },
+      { id: 25, name: 'ChatGPT (Personal Accounts)', vendor: 'OpenAI', category: 'Non Compliant', notes: 'Requires age verification and parent consent. Personal accounts are not approved for students under 18.' },
+      { id: 26, name: 'Snapchat', vendor: 'Snap Inc.', category: 'Non Compliant', notes: 'Messaging application. Prohibited on school-issued Chromebooks and district networks.' },
+      { id: 27, name: 'WhatsApp', vendor: 'Meta', category: 'Non Compliant', notes: 'Instant messaging platform. Non-compliant with student record keeping and standard safety guidelines.' }
+    ];
+
+    const normalizeText = (text) => {
+      if (!text) return '';
+      return text.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+    };
+
+    const parseCSV = (csvText) => {
+      const lines = csvText.split(/\r\n|\n/);
+      const result = [];
+      for (let line of lines) {
+        if (!line.trim()) continue;
+        const row = [];
+        let insideQuote = false;
+        let entry = '';
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            insideQuote = !insideQuote;
+          } else if (char === ',' && !insideQuote) {
+            row.push(entry.trim().replace(/^"|"$/g, ''));
+            entry = '';
+          } else {
+            entry += char;
+          }
+        }
+        row.push(entry.trim().replace(/^"|"$/g, ''));
+        result.push(row);
+      }
+      return result;
+    };
+
+    const DPA_NORMALIZED_SET = new Set(
+      ACTIVE_DPA_REGISTRY.map(item => normalizeText(item))
+    );
+
+    const SPREADSHEET_ID = '1q99lahfsX4eJaBNZp2ROO7snLYO05AueotrYGSZW3t4';
+    const SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit?usp=sharing`;
+
+    function App() {
+      const [software, setSoftware] = useState([]);
+      const [searchTerm, setSearchTerm] = useState('');
+      const [selectedCategory, setSelectedCategory] = useState('All');
+      const [showDPAOnly, setShowDPAOnly] = useState(false);
+      const [viewMode, setViewMode] = useState('card');
+      
+      const [syncStatus, setSyncStatus] = useState('loading');
+      const [lastSynced, setLastSynced] = useState(null);
+      const [errorDetails, setErrorDetails] = useState('');
+
+      const fetchGoogleSheetData = async () => {
+        setSyncStatus('loading');
+        setErrorDetails('');
+        
+        const tabs = [
+          { name: 'Compliant', fallbackCategory: 'Compliant' },
+          { name: 'Non Compliant', fallbackCategory: 'Non Compliant' },
+          { name: 'Does Not Collect PII', fallbackCategory: 'Does Not Collect PII' }
+        ];
+
+        try {
+          let combinedData = [];
+
+          for (const tab of tabs) {
+            let parsedRows = [];
+            
+            // Try Strategy 1: JSON endpoint
+            try {
+              const jsonUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab.name)}`;
+              const response = await fetch(jsonUrl);
+              
+              if (response.ok) {
+                const rawText = await response.text();
+                const jsonString = rawText.substring(rawText.indexOf('{'), rawText.lastIndexOf('}') + 1);
+                const data = JSON.parse(jsonString);
+
+                if (data?.table?.rows && data.table.rows.length > 0) {
+                  let headers = data.table.cols.map(col => (col.label || '').toLowerCase().trim());
+                  let startRowIndex = 0;
+
+                  const firstRowCells = data.table.rows[0]?.c || [];
+                  const firstRowValues = firstRowCells.map(cell => cell && cell.v !== null ? String(cell.v).toLowerCase().trim() : '');
+
+                  const isFirstRowHeader = firstRowValues.some(val => 
+                    val.includes('name') || val.includes('software') || val.includes('tool') || 
+                    val.includes('vendor') || val.includes('notes') || val.includes('dpa')
+                  );
+
+                  if (isFirstRowHeader) {
+                    headers = firstRowValues;
+                    startRowIndex = 1;
+                  }
+
+                  parsedRows = data.table.rows.slice(startRowIndex).map((row, index) => {
+                    const cells = row.c || [];
+                    
+                    const nameIndex = headers.findIndex(h => h.includes('name') || h.includes('software') || h.includes('tool') || h.includes('title'));
+                    const vendorIndex = headers.findIndex(h => h.includes('vendor') || h.includes('publisher') || h.includes('company'));
+                    const notesIndex = headers.findIndex(h => h.includes('note') || h.includes('guidance') || h.includes('comment'));
+                    const dpaIndex = headers.findIndex(h => h.includes('dpa') || h.includes('agreement') || h.includes('contract'));
+
+                    const nameValue = nameIndex !== -1 && cells[nameIndex] ? cells[nameIndex].v : (cells[0] ? cells[0].v : '');
+                    const vendorValue = vendorIndex !== -1 && cells[vendorIndex] ? cells[vendorIndex].v : (cells[1] ? cells[1].v : '');
+                    const notesValue = notesIndex !== -1 && cells[notesIndex] ? cells[notesIndex].v : (cells[2] ? cells[2].v : '');
+                    const dpaValue = dpaIndex !== -1 && cells[dpaIndex] ? String(cells[dpaIndex].v).toLowerCase().trim() : '';
+
+                    if (!nameValue || String(nameValue).trim() === '' || String(nameValue).toLowerCase().includes('software name')) {
+                      return null;
+                    }
+
+                    const finalName = String(nameValue).trim();
+                    const notesText = notesValue ? String(notesValue).trim() : '';
+                    const matchesDPAList = DPA_NORMALIZED_SET.has(normalizeText(finalName));
+
+                    const hasSheetDPAMarker = dpaValue.includes('yes') || dpaValue.includes('active') || dpaValue.includes('compliant') ||
+                      notesText.toLowerCase().includes('dpa coverage active') || notesText.toLowerCase().includes('active esceo dpa');
+
+                    return {
+                      id: `${tab.name}-${index}-${Math.random().toString(36).substr(2, 4)}`,
+                      name: finalName,
+                      vendor: vendorValue ? String(vendorValue).trim() : '',
+                      category: tab.fallbackCategory,
+                      notes: notesText,
+                      hasDPA: matchesDPAList || hasSheetDPAMarker
+                    };
+                  }).filter(Boolean);
+                }
+              }
+            } catch (jsonErr) {
+              console.warn(`JSON fetch failed for tab ${tab.name}, falling back to CSV export format...`, jsonErr);
+            }
+
+            // Try Strategy 2: CSV endpoint if JSON didn't yield results
+            if (parsedRows.length === 0) {
+              const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab.name)}`;
+              const csvResponse = await fetch(csvUrl);
+              
+              if (!csvResponse.ok) {
+                throw new Error(`Sheet tab '${tab.name}' was inaccessible.`);
+              }
+
+              const csvText = await csvResponse.text();
+              const rows = parseCSV(csvText);
+
+              if (rows.length > 0) {
+                const headers = rows[0].map(h => h.toLowerCase().trim());
+                const isHeader = headers.some(h => h.includes('name') || h.includes('software') || h.includes('vendor') || h.includes('note'));
+                const dataRows = isHeader ? rows.slice(1) : rows;
+
+                parsedRows = dataRows.map((row, index) => {
+                  const nameVal = row[0] || '';
+                  const vendorVal = row[1] || '';
+                  const notesVal = row[2] || '';
+
+                  if (!nameVal || nameVal.toLowerCase().includes('software name')) return null;
+
+                  const finalName = nameVal.trim();
+                  const notesText = notesVal.trim();
+                  const matchesDPAList = DPA_NORMALIZED_SET.has(normalizeText(finalName));
+
+                  return {
+                    id: `${tab.name}-csv-${index}`,
+                    name: finalName,
+                    vendor: vendorVal.trim(),
+                    category: tab.fallbackCategory,
+                    notes: notesText,
+                    hasDPA: matchesDPAList
+                  };
+                }).filter(Boolean);
+              }
+            }
+
+            combinedData = [...combinedData, ...parsedRows];
+          }
+
+          if (combinedData.length === 0) {
+            throw new Error('Zero valid resources parsed from Google Sheet tabs.');
+          }
+
+          setSoftware(combinedData);
+          setSyncStatus('connected');
+          setLastSynced(new Date().toLocaleTimeString());
+        } catch (err) {
+          console.error('Spreadsheet sync error, utilizing local database fallback:', err);
+          setErrorDetails('Google Sheet access restricted or blocked by network/CORS.');
+          
+          const processedBackup = backupSoftwareDatabase.map(tool => ({
+            ...tool,
+            hasDPA: DPA_NORMALIZED_SET.has(normalizeText(tool.name)) || tool.hasDPA
+          }));
+          
+          setSoftware(processedBackup);
+          setSyncStatus('error');
+        }
+      };
+
+      useEffect(() => {
+        fetchGoogleSheetData();
+      }, []);
+
+      const filteredSoftware = useMemo(() => {
+        return software.filter((tool) => {
+          const matchesSearch = tool.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                tool.notes.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                (tool.vendor && tool.vendor.toLowerCase().includes(searchTerm.toLowerCase()));
+          const matchesCategory = selectedCategory === 'All' || tool.category === selectedCategory;
+          const matchesDPA = !showDPAOnly || tool.hasDPA;
+          return matchesSearch && matchesCategory && matchesDPA;
+        });
+      }, [software, searchTerm, selectedCategory, showDPAOnly]);
+
+      return (
+        <div className="min-h-screen bg-[#F4F6F9] text-[#454545] font-sans antialiased">
+          
+          {/* Top Notice Banner */}
+          <div className="bg-[#1F2D4C] text-white py-3.5 px-4 sticky top-0 z-50 shadow-md">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+              <div className="flex items-center gap-2">
+                <span className="bg-[#3F64AF] text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded flex items-center gap-1 shrink-0">
+                  <ShieldCheck className="h-3 w-3" />
+                  NOTICE
+                </span>
+                <p className="text-sm font-medium text-slate-100">
+                  Review existing Data Privacy Agreements (DPAs) before contacting the Technology department to submit a new software request.
+                </p>
+              </div>
+              <a 
+                href="https://www.esceasternohio.org/dpa" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="inline-flex items-center gap-1.5 bg-[#3F64AF] hover:bg-[#718BC3] text-white text-xs sm:text-sm font-bold py-2 px-4 rounded-lg shadow-sm transition-all hover:scale-105 active:scale-95 duration-200 shrink-0"
+              >
+                View ESCEO DPAs
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Main Content Area */}
+          <main className="max-w-7xl mx-auto px-4 py-8">
+            
+            {/* Connection Status Bar */}
+            <div className="mb-6 bg-white border border-[#898B8B]/20 rounded-lg py-3 px-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className={`inline-flex items-center justify-center p-2 rounded-md shrink-0 ${
+                  syncStatus === 'connected' ? 'bg-emerald-50 text-emerald-600' :
+                  syncStatus === 'loading' ? 'bg-amber-50 text-amber-600' :
+                  'bg-rose-50 text-rose-600'
+                }`}>
+                  {syncStatus === 'connected' ? <Wifi className="h-4 w-4" /> :
+                   syncStatus === 'loading' ? <RefreshCw className="h-4 w-4 animate-spin" /> :
+                   <WifiOff className="h-4 w-4" />}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-bold text-[#1F2D4C]">
+                      {syncStatus === 'connected' ? 'Live Google Sheet Connected' :
+                       syncStatus === 'loading' ? 'Connecting to Source Spreadsheet...' : 'Using Offline Catalog'}
+                    </span>
+                    <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${
+                      syncStatus === 'connected' ? 'bg-emerald-500 animate-pulse' :
+                      syncStatus === 'loading' ? 'bg-amber-400 animate-bounce' :
+                      'bg-rose-500'
+                    }`} />
+                  </div>
+                  {errorDetails ? (
+                    <span className="block text-[11px] text-rose-600 font-medium mt-0.5">
+                      {errorDetails} Ensure Google Sheet access is set to <a href={SPREADSHEET_URL} target="_blank" rel="noreferrer" className="underline font-bold hover:text-rose-800">"Anyone with the link can view"</a>.
+                    </span>
+                  ) : (
+                    <span className="block text-[11px] text-[#666B6B]">
+                      Automatically synchronized with the official ESCEO software directory.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                {lastSynced && (
+                  <span className="text-[#898B8B] bg-slate-50 px-2.5 py-1 rounded border border-slate-100">
+                    Last Sync: <span className="font-semibold text-[#666B6B]">{lastSynced}</span>
+                  </span>
+                )}
+                <button
+                  onClick={fetchGoogleSheetData}
+                  disabled={syncStatus === 'loading'}
+                  className="inline-flex items-center gap-1.5 bg-[#1F2D4C] hover:bg-[#3F64AF] disabled:bg-[#898B8B]/40 text-white text-xs font-bold py-1.5 px-3 rounded shadow-sm transition-all cursor-pointer select-none"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncStatus === 'loading' ? 'animate-spin' : ''}`} />
+                  Sync Now
+                </button>
+              </div>
+            </div>
+
+            {/* Header Section */}
+            <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-[#898B8B]/20">
+              <div className="text-center md:text-left flex-1">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1F2D4C] tracking-tight flex items-center justify-center md:justify-start gap-3">
+                  <ShieldCheck className="h-10 w-10 text-[#3F64AF] shrink-0" />
+                  Safe Software Dashboard
+                </h1>
+                <p className="mt-2 text-base text-[#666B6B] max-w-2xl leading-relaxed">
+                  Quickly verify which digital tools are safe and approved for use at the ESCEO and its classrooms.
+                </p>
+              </div>
+              <div className="flex justify-center md:justify-end shrink-0">
+                <img 
+                  src="https://mahoningescorg.finalsite.com/fs/resource-manager/view/f401d410-4c87-4d90-ba76-99e9f4ad5755" 
+                  alt="ESC of Eastern Ohio Logo" 
+                  className="h-20 md:h-24 w-auto object-contain max-w-[280px]"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "https://placehold.co/280x96/1F2D4C/ffffff?text=ESC+Eastern+Ohio";
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Quick Guidance Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+              <div className="bg-emerald-50/40 border border-emerald-100 rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition-all duration-200">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                      🟢 Compliant
+                    </span>
+                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                  </div>
+                  <h4 className="text-sm font-bold text-emerald-950">Approved & Has DPA</h4>
+                  <p className="text-xs text-[#454545] mt-1.5 leading-relaxed">
+                    If the software you're looking for is compliant and the ESCEO has an active DPA with it, you may start using it immediately.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-emerald-100/50 flex items-center text-xs text-emerald-800 font-medium">
+                  <span className="bg-emerald-200/40 p-1 rounded-full mr-2">🚀</span> Ready to use!
+                </div>
+              </div>
+
+              <div className="bg-[#718BC3]/10 border border-[#718BC3]/20 rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition-all duration-200">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#718BC3]/20 text-[#1F2D4C]">
+                      🔵 Does Not Collect PII
+                    </span>
+                    <Info className="h-5 w-5 text-[#3F64AF]" />
+                  </div>
+                  <h4 className="text-sm font-bold text-[#1F2D4C]">No Personal Info Collected</h4>
+                  <p className="text-xs text-[#454545] mt-1.5 leading-relaxed">
+                    If the software you're looking for does not collect PII and the ESCEO already has an active DPA with it, you may start using it immediately. If the ESCEO does not have a DPA with it, please contact the Technology department.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#718BC3]/20 flex items-center text-xs text-[#1F2D4C] font-medium">
+                  <span className="bg-[#718BC3]/30 p-1 rounded-full mr-2">🔒</span> Safe, but contact Technology
+                </div>
+              </div>
+
+              <div className="bg-rose-50/40 border border-rose-100 rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition-all duration-200">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+                      🔴 Non Compliant
+                    </span>
+                    <XCircle className="h-5 w-5 text-rose-500" />
+                  </div>
+                  <h4 className="text-sm font-bold text-rose-950">Reach Out to Supervisor</h4>
+                  <p className="text-xs text-[#454545] mt-1.5 leading-relaxed">
+                    If the software you're looking for is non compliant, please contact your supervisor to explore safe alternatives.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-rose-100/50 flex items-center text-xs text-rose-900 font-medium">
+                  <span className="bg-rose-200/40 p-1 rounded-full mr-2">⚠️</span> Stop, do not use.
+                </div>
+              </div>
+
+              <div className="bg-white border border-[#898B8B]/40 rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition-all duration-200">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-[#454545]">
+                      ⚪ Help & Support
+                    </span>
+                    <HelpCircle className="h-5 w-5 text-[#898B8B]" />
+                  </div>
+                  <h4 className="text-sm font-bold text-[#1F2D4C]">Request New Software</h4>
+                  <p className="text-xs text-[#666B6B] mt-1.5 leading-relaxed">
+                    Don't see your desired resource listed? Please contact the Technology department to request the software.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#898B8B]/20 flex items-center text-xs text-[#454545] font-medium">
+                  <span className="bg-slate-100 p-1 rounded-full mr-2">✉️</span> Contact Technology Team
+                </div>
+              </div>
+            </div>
+
+            {/* Filter and Search Bar */}
+            <div className="bg-white rounded-2xl border border-[#898B8B]/30 shadow-sm p-6 mb-8">
+              <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center pb-6 border-b border-slate-100">
+                <div className="relative flex-1 max-w-2xl">
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#898B8B]">
+                    <Search className="h-5 w-5" />
+                  </div>
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search tools by name, vendor, or policy guidance notes..."
+                    className="w-full pl-11 pr-4 py-3 bg-[#F4F6F9] border border-[#898B8B]/50 focus:border-[#3F64AF] focus:bg-white focus:ring-2 focus:ring-[#718BC3]/30 rounded-xl text-sm transition-all outline-none text-[#454545]"
+                  />
+                </div>
+
+                <label className="flex items-center gap-3 px-4 py-3 bg-[#F4F6F9] border border-[#898B8B]/40 rounded-xl cursor-pointer hover:bg-[#718BC3]/10 transition-all select-none">
+                  <input
+                    type="checkbox"
+                    checked={showDPAOnly}
+                    onChange={(e) => setShowDPAOnly(e.target.checked)}
+                    className="rounded text-[#3F64AF] focus:ring-[#3F64AF] h-4.5 w-4.5 border-[#898B8B]"
+                  />
+                  <div className="text-left">
+                    <span className="block text-xs font-bold text-[#1F2D4C] flex items-center gap-1">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#3F64AF]" />
+                      Active
+                    </span>
+                    <span className="block text-[10px] text-[#666B6B] font-medium">
+                      Show software in use (with an active agreement / parental consent or with staff only)
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              <div className="pt-6">
+                <span className="text-xs font-bold text-[#666B6B] uppercase tracking-wider block mb-3">
+                  Filter by Category
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { name: 'All', label: 'All Software' },
+                    { name: 'Compliant', label: 'Compliant' },
+                    { name: 'Does Not Collect PII', label: 'Does Not Collect PII' },
+                    { name: 'Non Compliant', label: 'Non Compliant' }
+                  ].map((tab) => {
+                    const isActive = selectedCategory === tab.name;
+                    return (
+                      <button
+                        key={tab.name}
+                        onClick={() => setSelectedCategory(tab.name)}
+                        className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                          isActive 
+                            ? 'bg-[#1F2D4C] text-white shadow-sm' 
+                            : 'bg-white hover:bg-[#718BC3]/10 text-[#666B6B] border border-[#898B8B]/40'
+                        }`}
+                      >
+                        {tab.name === 'All' && <Layers className="h-4 w-4" />}
+                        {tab.name === 'Compliant' && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                        {tab.name === 'Does Not Collect PII' && <FileCheck2 className="h-4 w-4 text-[#3F64AF]" />}
+                        {tab.name === 'Non Compliant' && <XCircle className="h-4 w-4 text-rose-500" />}
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Results Header */}
+            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <h3 className="text-lg font-bold text-[#1F2D4C]">
+                {filteredSoftware.length} {filteredSoftware.length === 1 ? 'tool' : 'tools'} matching your criteria
+              </h3>
+              
+              <div className="flex items-center bg-[#898B8B]/10 p-1 rounded-xl self-start sm:self-auto border border-[#898B8B]/30">
+                <button
+                  onClick={() => setViewMode('card')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    viewMode === 'card' ? 'bg-white text-[#1F2D4C] shadow-sm' : 'text-[#666B6B] hover:text-[#1F2D4C]'
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Cards
+                </button>
+                <button
+                  onClick={() => setViewMode('table')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    viewMode === 'table' ? 'bg-white text-[#1F2D4C] shadow-sm' : 'text-[#666B6B] hover:text-[#1F2D4C]'
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  Table List
+                </button>
+              </div>
+            </div>
+
+            {/* Software List */}
+            <div>
+              {filteredSoftware.length > 0 ? (
+                viewMode === 'card' ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredSoftware.map((tool) => (
+                      <div key={tool.id} className="bg-white rounded-xl border border-[#898B8B]/30 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              tool.category === 'Compliant' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                              tool.category === 'Does Not Collect PII' ? 'bg-[#718BC3]/10 text-[#1F2D4C] border border-[#718BC3]/25' :
+                              'bg-rose-50 text-rose-700 border border-rose-100'
+                            }`}>
+                              {tool.category}
+                            </span>
+
+                            {tool.hasDPA && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#3F64AF] text-white shadow-sm">
+                                <ShieldCheck className="h-3 w-3" />
+                                Active
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-bold text-[#1F2D4C] text-lg mb-1">{tool.name}</h3>
+                          
+                          {tool.vendor ? (
+                            <div className="flex items-center gap-1.5 text-xs text-[#666B6B] mb-3.5 font-semibold">
+                              <Building className="h-3.5 w-3.5 text-[#898B8B] shrink-0" />
+                              <span>{tool.vendor}</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5 text-xs text-[#898B8B] italic mb-3.5 font-medium">
+                              <Building className="h-3.5 w-3.5 text-[#898B8B]/50 shrink-0" />
+                              <span>Unknown Vendor</span>
+                            </div>
+                          )}
+                          
+                          <p className="text-[#454545] text-sm leading-relaxed mb-4">{tool.notes || <span className="italic text-[#898B8B] text-xs">No specific policy notes documented.</span>}</p>
+                        </div>
+
+                        {tool.hasDPA && (
+                          <div className="mt-2 pt-3 border-t border-slate-100 flex items-center text-xs text-[#3F64AF] font-bold gap-1">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            Verified Active status.
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-xl border border-[#898B8B]/30 overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-[#718BC3]/10 border-b border-[#898B8B]/30 text-xs font-bold text-[#1F2D4C] uppercase tracking-wider">
+                            <th className="py-4 px-6">Software & Vendor</th>
+                            <th className="py-4 px-6">Category</th>
+                            <th className="py-4 px-6">Status</th>
+                            <th className="py-4 px-6">Guidance & Policy Notes</th>
+                            <th className="py-4 px-6 text-right">Recommendation</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#898B8B]/15 text-sm text-[#454545]">
+                          {filteredSoftware.map((tool) => (
+                            <tr key={tool.id} className="hover:bg-[#718BC3]/5 transition-colors">
+                              <td className="py-4 px-6">
+                                <div className="font-bold text-[#1F2D4C]">{tool.name}</div>
+                                {tool.vendor ? (
+                                  <div className="flex items-center gap-1 text-xs text-[#666B6B] mt-1 font-semibold">
+                                    <Building className="h-3 w-3 text-[#898B8B]" />
+                                    <span>{tool.vendor}</span>
+                                  </div>
+                                ) : (
+                                  <div className="text-xs text-[#898B8B] italic mt-1">Unknown Vendor</div>
+                                )}
+                              </td>
+
+                              <td className="py-4 px-6 whitespace-nowrap">
+                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                  tool.category === 'Compliant' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                                  tool.category === 'Does Not Collect PII' ? 'bg-[#718BC3]/10 text-[#1F2D4C] border border-[#718BC3]/25' :
+                                  'bg-rose-50 text-rose-700 border border-rose-100'
+                                }`}>
+                                  {tool.category}
+                                </span>
+                              </td>
+
+                              <td className="py-4 px-6 whitespace-nowrap">
+                                {tool.hasDPA ? (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#3F64AF] text-white">
+                                    <ShieldCheck className="h-3 w-3" />
+                                    Active
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-[#898B8B] italic font-medium">
+                                    No direct agreement matches
+                                  </span>
+                                )}
+                              </td>
+
+                              <td className="py-4 px-6 max-w-sm text-[#454545] leading-relaxed">
+                                {tool.notes || <span className="italic text-[#898B8B] text-xs">No specific policy notes documented.</span>}
+                              </td>
+
+                              <td className="py-4 px-6 text-right whitespace-nowrap font-bold">
+                                {tool.category === 'Compliant' && (
+                                  <span className="inline-flex items-center text-xs text-emerald-600 gap-0.5 bg-emerald-50 border border-emerald-100 py-1.5 px-3 rounded-lg">
+                                    Ready to use <ChevronRight className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+
+                                {tool.category === 'Does Not Collect PII' && (
+                                  <span className="inline-flex items-center text-xs text-[#3F64AF] gap-0.5 bg-[#718BC3]/10 border border-[#718BC3]/25 py-1.5 px-3 rounded-lg">
+                                    No PII Safe <ChevronRight className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+
+                                {tool.category === 'Non Compliant' && (
+                                  <span className="inline-flex items-center text-xs text-rose-600 gap-0.5 bg-rose-50 border border-rose-100 py-1.5 px-3 rounded-lg">
+                                    Do Not Use <ChevronRight className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div className="bg-white rounded-xl border border-[#898B8B]/30 p-12 text-center">
+                  <HelpCircle className="h-12 w-12 text-[#898B8B] mx-auto mb-3" />
+                  <h4 className="font-bold text-[#1F2D4C] text-base mb-1">No Software Found</h4>
+                  <p className="text-sm text-[#666B6B] max-w-sm mx-auto">
+                    No tools matched your search or filter configuration.
+                  </p>
+                </div>
+              )}
+            </div>
+
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
